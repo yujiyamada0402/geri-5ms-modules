@@ -83,6 +83,9 @@ a{color:var(--accent)}
 .say .who{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin:2px 0 4px}
 .say .bub{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:10px 13px;overflow-wrap:anywhere}
 .say.msg .bub{font-family:var(--mono);font-size:.86rem;background:var(--accent-soft);border-color:transparent}
+.ask{display:flex;align-items:center;gap:10px}
+.ask .av{width:34px;height:34px}
+.ask .q{margin:0}
 .cast{display:flex;flex-wrap:wrap;gap:10px 18px;margin:2px 0 4px}
 .cast div{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
 .cast .av{width:40px;height:40px}
@@ -167,6 +170,8 @@ legend{font-weight:600;padding:0 4px}
 var CAST = {
  pt:{name:"Ms. R", role:"86, the patient", svg:'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#CFE6E4"/><circle cx="32" cy="9" r="7" fill="#DDE1E5"/><circle cx="32" cy="25" r="16" fill="#DDE1E5"/><path d="M8 64c1-13 10-18 24-18s23 5 24 18z" fill="#A9C7E6"/><circle cx="20" cy="56" r="1.2" fill="#fff"/><circle cx="30" cy="59" r="1.2" fill="#fff"/><circle cx="42" cy="56" r="1.2" fill="#fff"/><circle cx="36" cy="52" r="1.2" fill="#fff"/><circle cx="25" cy="51" r="1.2" fill="#fff"/><path d="M26 38h12v8q-6 5-12 0z" fill="#E9BC9C"/><ellipse cx="32" cy="28" rx="12" ry="13.5" fill="#F3CDAE"/><path d="M19.5 27c0-10 6-14 12.500-14s12.500 4 12.500 14c-3-5-7-8-12.500-8s-9.500 3-12.500 8z" fill="#EEF1F3"/><g fill="none" stroke="#6A5A52" stroke-width="1.3"><circle cx="26.500" cy="29" r="4.200"/><circle cx="37.500" cy="29" r="4.200"/><path d="M30.700 29h2.600"/></g><circle cx="26.500" cy="29.300" r="1.100" fill="#3A2F2B"/><circle cx="37.500" cy="29.300" r="1.100" fill="#3A2F2B"/><path d="M28 36.500q4 2.600 8 0" fill="none" stroke="#9A5B4C" stroke-width="1.400" stroke-linecap="round"/><path d="M22.500 34.500q1 1.500 1 3M41.500 34.500q-1 1.500-1 3" fill="none" stroke="#D9A98A" stroke-width="1" stroke-linecap="round"/></svg>'},
  dau:{name:"Her daughter", role:"family", svg:'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#F4E2CC"/><path d="M15 44V27c0-11 7-17 17-17s17 6 17 17v17z" fill="#6A4636"/><path d="M8 64c1-13 10-18 24-18s23 5 24 18z" fill="#B4506A"/><path d="M26 46l6 9 6-9z" fill="#F6F1EA"/><path d="M26 38h12v8q-6 5-12 0z" fill="#DFA47E"/><ellipse cx="32" cy="28" rx="11.500" ry="13" fill="#EBB690"/><path d="M20 28c-1-10 5-15 12-15 8 0 13 5 12 15-2-5-5-8-9-9-4 3-10 4-15 9z" fill="#6A4636"/><path d="M36 14c3 1 6 4 7 8" fill="none" stroke="#A58C7E" stroke-width="1.500" stroke-linecap="round"/><circle cx="27" cy="29" r="1.200" fill="#3A2A22"/><circle cx="37" cy="29" r="1.200" fill="#3A2A22"/><path d="M24.500 25.500q2.500-1.500 5 0M34.500 25.500q2.500-1.500 5 0" fill="none" stroke="#5A3B2E" stroke-width="1.100" stroke-linecap="round"/><path d="M28.500 36q3.500 1.800 7 0" fill="none" stroke="#9A4F45" stroke-width="1.400" stroke-linecap="round"/></svg>'},
+ you:{name:"You", role:"the resident", svg:'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#E6E2F3"/><path d="M8 64c1-13 10-18 24-18s23 5 24 18z" fill="#FAFBFC"/><path d="M25 46l7 12 7-12z" fill="#35518F"/><path d="M26 38h12v8q-6 5-12 0z" fill="#D9A27C"/><ellipse cx="32" cy="28" rx="11.500" ry="13" fill="#E5B48E"/><path d="M19.500 28c-1-11 5-17 12.500-17s13.500 6 12.500 17c-2-6-4-9-7-10-5 2-11 3-18 10z" fill="#3B2E2A"/><circle cx="27" cy="29" r="1.200" fill="#2B211E"/><circle cx="37" cy="29" r="1.200" fill="#2B211E"/><path d="M28.500 35.500q3.500 2 7 0" fill="none" stroke="#8E4A40" stroke-width="1.400" stroke-linecap="round"/><path d="M22 47c-3 6-1 11 3 12M42 47c3 6 1 11-3 12" fill="none" stroke="#5E6B75" stroke-width="1.800" stroke-linecap="round"/><circle cx="39" cy="59.500" r="2.200" fill="#5E6B75"/></svg>'},
+ rn2:{name:"Night nurse", role:"overnight", svg:'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#2C3B57"/><circle cx="50" cy="13" r="6" fill="#F4E4A1"/><circle cx="53" cy="11" r="5" fill="#2C3B57"/><circle cx="12" cy="14" r="1" fill="#F4E4A1"/><circle cx="18" cy="24" r=".8" fill="#F4E4A1"/><path d="M8 64c1-13 10-18 24-18s23 5 24 18z" fill="#4A6DB8"/><path d="M25 46l7 10 7-10z" fill="#E6BB98"/><path d="M26 38h12v8q-6 5-12 0z" fill="#E6BB98"/><ellipse cx="32" cy="28" rx="11.500" ry="13" fill="#F1C9A8"/><path d="M20 26c-1-9 5-14 12-14s13 5 12 14c-2-4-5-6-12-6s-10 2-12 6z" fill="#8A5A3C"/><circle cx="27" cy="29" r="1.200" fill="#2B211E"/><circle cx="37" cy="29" r="1.200" fill="#2B211E"/><path d="M29 36q3 1.600 6 0" fill="none" stroke="#8E4A40" stroke-width="1.400" stroke-linecap="round"/><rect x="15" y="53" width="8" height="6" rx="1" fill="#fff"/><rect x="16.500" y="54.500" width="5" height="1.200" fill="#4A6DB8"/></svg>'},
  rn:{name:"Her nurse", role:"bedside nurse", svg:'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#DCE7F5"/><circle cx="45" cy="14" r="6" fill="#2A211E"/><circle cx="32" cy="24" r="15" fill="#2A211E"/><path d="M8 64c1-13 10-18 24-18s23 5 24 18z" fill="#0F7C7A"/><path d="M25 46l7 10 7-10z" fill="#B67C56"/><path d="M26 38h12v8q-6 5-12 0z" fill="#B67C56"/><ellipse cx="32" cy="28" rx="11.500" ry="13" fill="#C68C64"/><path d="M20 27c0-9 6-14 12-14s12 5 12 14c-3-6-8-8-12-8s-9 2-12 8z" fill="#2A211E"/><circle cx="27" cy="29" r="1.200" fill="#231A17"/><circle cx="37" cy="29" r="1.200" fill="#231A17"/><path d="M28.500 35.500q3.500 2.200 7 0" fill="none" stroke="#7E3F36" stroke-width="1.400" stroke-linecap="round"/><rect x="41" y="53" width="8" height="6" rx="1" fill="#fff"/><rect x="42.500" y="54.500" width="5" height="1.200" fill="#0F7C7A"/></svg>'}
 };
 function av(who){ return '<span class="av" aria-hidden="true">'+CAST[who].svg+'</span>'; }
@@ -176,7 +181,7 @@ function say(who, text, ctx){
   return '<div class="say'+(msg?' msg':'')+'">'+av(who)+'<div><span class="who">'+c.name+(msg?' · page':'')+(ctx?' · '+ctx:'')+'</span><p class="bub">'+text+'</p></div></div>';
 }
 (function(){ var el = document.getElementById("cast"); if(!el) return; var h = "";
-  ["pt","dau","rn"].forEach(function(k){ var c = CAST[k]; h += '<div>'+av(k)+'<span><strong>'+c.name+'</strong>'+c.role+'</span></div>'; });
+  ["you","pt","dau","rn"].forEach(function(k){ var c = CAST[k]; h += '<div>'+av(k)+'<span><strong>'+c.name+'</strong>'+c.role+'</span></div>'; });
   el.innerHTML = h; })();
 
 var BASE = [
@@ -260,7 +265,9 @@ var MODS = [
           "Delirium is linked to longer hospital stays, loss of function, discharge to a facility, and later cognitive decline. Say so plainly, and plan follow-up.",
           "Put it in the discharge summary: delirium this admission, the triggers you found, and a request for outpatient cognitive evaluation after recovery."]},
   {stamp:"Check yourself", title:"A different patient",
-   intro:["An 88-year-old man with Parkinson disease is on hospital day 4 for cellulitis. The night nurse reports he was awake all night, picking at the air. On morning rounds he is calm, oriented, and recites the months backwards without error."],
+   intro:["An 88-year-old man with Parkinson disease is on hospital day 4 for cellulitis."],
+   who:"rn2", ctx:"at morning handoff", page:"\"He was awake all night, picking at the air.\"",
+   after:"On morning rounds he is calm, oriented, and recites the months backwards without error.",
    type:"mcq", q:"What is the best interpretation?",
    opts:[
     {t:"A normal exam this morning rules out delirium, so no workup is needed.", fb:"Delirium fluctuates. A normal exam at one moment does not undo what the nurse saw overnight."},
@@ -533,9 +540,10 @@ function stepHtml(m, s, i){
   h += '<section class="step locked" data-i="'+i+'"><header><span class="stamp">'+s.stamp+'</span><h2>'+(i+1)+". "+s.title+'</h2></header>';
   (s.intro||[]).forEach(function(p){ h += "<p>"+p+"</p>"; });
   if(s.page) h += s.who ? say(s.who, s.page, s.ctx) : '<p class="page">'+s.page+'</p>';
+  if(s.after) h += "<p>"+s.after+"</p>";
   if(s.vitals) h += '<p class="vitals">'+s.vitals+'</p>';
   if(s.type === "mcq"){
-    h += '<div class="mcq"><p class="q">'+s.q+'</p><div class="opts">';
+    h += '<div class="mcq"><div class="ask">'+av("you")+'<p class="q">'+s.q+'</p></div><div class="opts">';
     s.opts.forEach(function(o, k){ h += '<button class="opt" data-k="'+k+'"'+(o.ok?' data-ok':'')+'>'+o.t+'</button>'; });
     h += '</div><div class="fb" hidden></div></div>';
   } else if(s.type === "rate"){
