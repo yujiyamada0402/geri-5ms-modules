@@ -7,3 +7,5 @@ Four short case-based modules (Mind, Mobility, Medications, Matters Most) for in
 - Status: prototype. Clinical content is under faculty review and must not be distributed to residents yet.
 
 Contact: Yuji Yamada, MD, MPH, PhD, Director of Inpatient Geriatrics, Mount Sinai Morningside.
+
+Last updated: December 7, 2026.
