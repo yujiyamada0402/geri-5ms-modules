@@ -77,6 +77,18 @@ a{color:var(--accent)}
 .step.locked > :not(header){display:none}
 .step.locked h2{color:var(--muted)}
 .step.locked .stamp::after{content:"  ·  locked until you finish the step above"}
+.say{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:start}
+.av{display:block;width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none}
+.av svg{display:block;width:100%;height:100%}
+.say .who{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin:2px 0 4px}
+.say .bub{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:10px 13px;overflow-wrap:anywhere}
+.say.msg .bub{font-family:var(--mono);font-size:.86rem;background:var(--accent-soft);border-color:transparent}
+.cast{display:flex;flex-wrap:wrap;gap:10px 18px;margin:2px 0 4px}
+.cast div{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.cast .av{width:40px;height:40px}
+.cast strong{color:var(--ink);display:block;line-height:1.2}
+.chart .who-head{display:flex;align-items:center;gap:12px}
+.chart .who-head .av{width:56px;height:56px}
 .page{font-family:var(--mono);font-size:.86rem;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 12px;overflow-wrap:anywhere}
 .q{font-weight:600}
 .opts{display:flex;flex-direction:column;gap:8px}
@@ -130,6 +142,7 @@ legend{font-weight:600;padding:0 4px}
       <h1>Inpatient Geriatrics: The 5Ms</h1>
       <p>Four short, case-based online modules for internal medicine residents rotating on the inpatient geriatrics service. Each one teaches one of the geriatric 5Ms at the bedside.</p>
       <p>You follow one patient throughout: Ms. R, 86, admitted after a fall at home. Do one module on each short-call day, in order if you can.</p>
+      <div class="cast" id="cast" aria-label="The people in this case"></div>
       <div class="meta"><span>About 10 minutes each</span><span>Fictional patient</span></div>
     </div>
     <p class="eyebrow" style="margin:0 0 .6rem">One patient, four modules</p>
@@ -151,6 +164,21 @@ legend{font-weight:600;padding:0 4px}
 <script>
 (function(){
 "use strict";
+var CAST = {
+ pt:{name:"Ms. R", role:"86, the patient", svg:'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#CFE6E4"/><circle cx="32" cy="9" r="7" fill="#DDE1E5"/><circle cx="32" cy="25" r="16" fill="#DDE1E5"/><path d="M8 64c1-13 10-18 24-18s23 5 24 18z" fill="#A9C7E6"/><circle cx="20" cy="56" r="1.2" fill="#fff"/><circle cx="30" cy="59" r="1.2" fill="#fff"/><circle cx="42" cy="56" r="1.2" fill="#fff"/><circle cx="36" cy="52" r="1.2" fill="#fff"/><circle cx="25" cy="51" r="1.2" fill="#fff"/><path d="M26 38h12v8q-6 5-12 0z" fill="#E9BC9C"/><ellipse cx="32" cy="28" rx="12" ry="13.5" fill="#F3CDAE"/><path d="M19.5 27c0-10 6-14 12.500-14s12.500 4 12.500 14c-3-5-7-8-12.500-8s-9.500 3-12.500 8z" fill="#EEF1F3"/><g fill="none" stroke="#6A5A52" stroke-width="1.3"><circle cx="26.500" cy="29" r="4.200"/><circle cx="37.500" cy="29" r="4.200"/><path d="M30.700 29h2.600"/></g><circle cx="26.500" cy="29.300" r="1.100" fill="#3A2F2B"/><circle cx="37.500" cy="29.300" r="1.100" fill="#3A2F2B"/><path d="M28 36.500q4 2.600 8 0" fill="none" stroke="#9A5B4C" stroke-width="1.400" stroke-linecap="round"/><path d="M22.500 34.500q1 1.500 1 3M41.500 34.500q-1 1.500-1 3" fill="none" stroke="#D9A98A" stroke-width="1" stroke-linecap="round"/></svg>'},
+ dau:{name:"Her daughter", role:"family", svg:'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#F4E2CC"/><path d="M15 44V27c0-11 7-17 17-17s17 6 17 17v17z" fill="#6A4636"/><path d="M8 64c1-13 10-18 24-18s23 5 24 18z" fill="#B4506A"/><path d="M26 46l6 9 6-9z" fill="#F6F1EA"/><path d="M26 38h12v8q-6 5-12 0z" fill="#DFA47E"/><ellipse cx="32" cy="28" rx="11.500" ry="13" fill="#EBB690"/><path d="M20 28c-1-10 5-15 12-15 8 0 13 5 12 15-2-5-5-8-9-9-4 3-10 4-15 9z" fill="#6A4636"/><path d="M36 14c3 1 6 4 7 8" fill="none" stroke="#A58C7E" stroke-width="1.500" stroke-linecap="round"/><circle cx="27" cy="29" r="1.200" fill="#3A2A22"/><circle cx="37" cy="29" r="1.200" fill="#3A2A22"/><path d="M24.500 25.500q2.500-1.500 5 0M34.500 25.500q2.500-1.500 5 0" fill="none" stroke="#5A3B2E" stroke-width="1.100" stroke-linecap="round"/><path d="M28.500 36q3.500 1.800 7 0" fill="none" stroke="#9A4F45" stroke-width="1.400" stroke-linecap="round"/></svg>'},
+ rn:{name:"Her nurse", role:"bedside nurse", svg:'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#DCE7F5"/><circle cx="45" cy="14" r="6" fill="#2A211E"/><circle cx="32" cy="24" r="15" fill="#2A211E"/><path d="M8 64c1-13 10-18 24-18s23 5 24 18z" fill="#0F7C7A"/><path d="M25 46l7 10 7-10z" fill="#B67C56"/><path d="M26 38h12v8q-6 5-12 0z" fill="#B67C56"/><ellipse cx="32" cy="28" rx="11.500" ry="13" fill="#C68C64"/><path d="M20 27c0-9 6-14 12-14s12 5 12 14c-3-6-8-8-12-8s-9 2-12 8z" fill="#2A211E"/><circle cx="27" cy="29" r="1.200" fill="#231A17"/><circle cx="37" cy="29" r="1.200" fill="#231A17"/><path d="M28.500 35.500q3.500 2.200 7 0" fill="none" stroke="#7E3F36" stroke-width="1.400" stroke-linecap="round"/><rect x="41" y="53" width="8" height="6" rx="1" fill="#fff"/><rect x="42.500" y="54.500" width="5" height="1.200" fill="#0F7C7A"/></svg>'}
+};
+function av(who){ return '<span class="av" aria-hidden="true">'+CAST[who].svg+'</span>'; }
+function say(who, text, ctx){
+  var c = CAST[who], msg = who === "rn";
+  if(!msg) text = text.replace(/^"|"$/g, "");
+  return '<div class="say'+(msg?' msg':'')+'">'+av(who)+'<div><span class="who">'+c.name+(msg?' · page':'')+(ctx?' · '+ctx:'')+'</span><p class="bub">'+text+'</p></div></div>';
+}
+(function(){ var el = document.getElementById("cast"); if(!el) return; var h = "";
+  ["pt","dau","rn"].forEach(function(k){ var c = CAST[k]; h += '<div>'+av(k)+'<span><strong>'+c.name+'</strong>'+c.role+'</span></div>'; });
+  el.innerHTML = h; })();
+
 var BASE = [
   ["Admitted","Fall at home while getting up at night. No head strike. No fracture on imaging. Right rib contusion, mild AKI (Cr 1.4, baseline 0.9)."],
   ["History","Hypertension, urge incontinence, osteoarthritis, hearing loss (wears hearing aids)."],
@@ -164,7 +192,7 @@ var MODS = [
  chart:[["ED urine",'Sent "as part of the fall workup." Pyuria and bacteria. Culture: <em>E. coli</em> &gt;100,000 CFU/mL. No dysuria, frequency, or flank pain.']],
  steps:[
   {stamp:"HD 2 · 15:00", title:"The page",
-   page:"RN: Ms. R pleasantly sleepy today, ate 25% of lunch. Probably tired from PT. FYI urine cx is positive, do you want abx?",
+   who:"rn", page:"Ms. R pleasantly sleepy today, ate 25% of lunch. Probably tired from PT. FYI urine cx is positive, do you want abx?",
    vitals:"T 36.8 · HR 82 · BP 128/70 · RR 16 · SpO2 97% RA",
    type:"mcq", q:"What do you do first?",
    opts:[
@@ -220,7 +248,7 @@ var MODS = [
           "<strong>Restore the senses:</strong> her hearing aids and glasses are at home. Ask her daughter to bring them today, and to sit with her if she can.",
           "<strong>Drugs are a last resort:</strong> consider a low dose of an antipsychotic only for severe distress or danger to self or others when other measures have failed, and stop it as soon as you can. Avoid benzodiazepines unless the cause is alcohol or benzodiazepine withdrawal. Restraints make delirium worse."]},
   {stamp:"HD 2 · 17:00", title:"Her daughter asks",
-   page:"\"Is this her dementia getting worse? Is she going to get back to normal?\"",
+   who:"dau", page:"\"Is this her dementia getting worse? Is she going to get back to normal?\"",
    type:"mcq", q:"Which answer is most accurate?",
    opts:[
     {t:"\"This is most likely her dementia getting worse. A fall and a hospital stay often speed that up at her age.\"", fb:"Dementia does not change overnight. Attributing an acute change to dementia is the most common way delirium is missed."},
@@ -257,7 +285,7 @@ var MODS = [
  steps:[
   {stamp:"HD 4 · 09:00", title:"Four days in",
    intro:["Her delirium is clearing. She is alert, and the CAM is negative this morning. The activity order was changed on day 2 to out of bed with assistance."],
-   page:"RN: She's a high fall risk so we've kept her in bed with the alarm on. Up to the chair once yesterday. PT is coming tomorrow. OK to wait?",
+   who:"rn", page:"She's a high fall risk so we've kept her in bed with the alarm on. Up to the chair once yesterday. PT is coming tomorrow. OK to wait?",
    type:"mcq", q:"What is the biggest threat to Ms. R today?",
    opts:[
     {t:"Losing the ability to walk and care for herself after days in bed", ok:1, fb:"She walked independently five days ago. About a third of adults 70 and older leave the hospital with a new disability in a basic activity of daily living, and immobility is a cause the team controls."},
@@ -374,7 +402,7 @@ var MODS = [
           "Ask of each drug: what is it for, is it working, is it causing harm, and will she live long enough to benefit?",
           "START is the other half: look for beneficial treatments that are missing. After a fall at 86, that means asking about bone health."]},
   {stamp:"HD 5 · 11:00", title:"Make it stick",
-   page:"Daughter: \"Her doctor prescribed the stomach pill and the aspirin years ago. Are you sure we should stop them?\"",
+   who:"dau", page:"\"Her doctor prescribed the stomach pill and the aspirin years ago. Are you sure we should stop them?\"",
    type:"mcq", q:"What makes these changes most likely to last?",
    opts:[
     {t:"Stop all of the unnecessary drugs on the day of discharge, and let her PCP sort out any problems that follow", fb:"Several unexplained changes at once make it hard to tell which one caused a new symptom, and an unexplained change is often reversed at the next visit."},
@@ -410,7 +438,7 @@ var MODS = [
  steps:[
   {stamp:"HD 6 · 09:30", title:"The disagreement",
    intro:["Ms. R is medically ready for discharge. PT recommends subacute rehabilitation. Her daughter wants her somewhere safe. On rounds, the plan was presented to her as \"rehab for a couple of weeks.\""],
-   page:"Ms. R: \"Nobody asked me. I want to go home.\"",
+   who:"pt", page:"\"Nobody asked me. I want to go home.\"",
    type:"mcq", q:"Which question is the best place to start?",
    opts:[
     {t:"\"What matters most to you as you leave the hospital? What worries you most?\"", ok:1, fb:"Open questions about priorities and worries tell you what the plan has to protect. You can then test each option against her answer."},
@@ -422,7 +450,7 @@ var MODS = [
    teach:["What Matters means her specific goals and care preferences, in her own words. Write them in the chart where every team member will see them.",
           "Ask every patient, including those who are not dying. The answer shapes ordinary decisions such as discharge destination, medications, and tests."]},
   {stamp:"HD 6 · 09:45", title:"Can she decide?",
-   page:"Daughter, in the hallway: \"She was confused three days ago and her memory is not good. She cannot make this decision.\"",
+   who:"dau", ctx:"in the hallway", page:"\"She was confused three days ago and her memory is not good. She cannot make this decision.\"",
    type:"mcq", q:"How do you find out whether Ms. R can make this decision?",
    opts:[
     {t:"She had delirium this admission and has memory loss, so her daughter should make the decision", fb:"Capacity can return as delirium clears. A diagnosis does not settle the question."},
@@ -449,7 +477,7 @@ var MODS = [
           "Estimate life expectancy from function and comorbidity, not from age alone. ePrognosis offers validated calculators.",
           "Interventions with short lag times still apply at any age: vaccines, fall prevention, symptom treatment."]},
   {stamp:"HD 6 · 11:00", title:"The hallway question",
-   page:"Daughter: \"A friend told me to ask about hospice. Is that what we should be doing?\"",
+   who:"dau", page:"\"A friend told me to ask about hospice. Is that what we should be doing?\"",
    type:"mcq", q:"Which answer is most accurate?",
    opts:[
     {t:"\"Hospice is only for the last few days of life, so it is far too early. We can revisit it when she is actively dying.\"", fb:"Hospice is for a prognosis of six months or less, and many patients benefit for months. It does not fit Ms. R because her prognosis is measured in years."},
@@ -504,7 +532,7 @@ function stepHtml(m, s, i){
   var last = i === m.steps.length - 1, h = "";
   h += '<section class="step locked" data-i="'+i+'"><header><span class="stamp">'+s.stamp+'</span><h2>'+(i+1)+". "+s.title+'</h2></header>';
   (s.intro||[]).forEach(function(p){ h += "<p>"+p+"</p>"; });
-  if(s.page) h += '<p class="page">'+s.page+'</p>';
+  if(s.page) h += s.who ? say(s.who, s.page, s.ctx) : '<p class="page">'+s.page+'</p>';
   if(s.vitals) h += '<p class="vitals">'+s.vitals+'</p>';
   if(s.type === "mcq"){
     h += '<div class="mcq"><p class="q">'+s.q+'</p><div class="opts">';
@@ -532,7 +560,7 @@ function stepHtml(m, s, i){
     h += '<div class="teach reveal" hidden>';
     if(s.type !== "mcq") h += '<p class="score"></p>';
     if(s.teachTitle) h += "<h3>"+s.teachTitle+"</h3>";
-    if(s.quote) h += '<p class="page">'+s.quote+'</p>';
+    if(s.quote) h += say("pt", s.quote);
     if(s.teach) h += "<ul>"+lis(s.teach)+"</ul>";
     if(s.note) h += "<p><strong>"+s.note+"</strong></p>";
     h += "</div>";
@@ -552,7 +580,7 @@ function openModule(m){
   h += '<a class="back" href="#home">← All modules</a>';
   h += '<div class="head"><span class="eyebrow">Module '+m.n+' of '+MODS.length+' · '+m.m+'</span><h1>'+m.title+'</h1><div class="meta"><span>About 10 minutes</span><span>Fictional patient</span></div></div>';
   h += '<div class="progress" aria-live="polite"><span class="progtext"></span><div class="bar" aria-hidden="true"><i></i></div></div>';
-  h += '<section class="chart" aria-label="Patient summary"><h2>Ms. R, 86</h2><dl>';
+  h += '<section class="chart" aria-label="Patient summary"><div class="who-head">'+av("pt")+'<h2>Ms. R, 86</h2></div><dl>';
   BASE.concat(m.chart||[]).forEach(function(r){ h += "<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>"; });
   h += "</dl></section>";
   m.steps.forEach(function(x, i){ h += stepHtml(m, x, i); });
